@@ -1,0 +1,21 @@
+=== leanchecker -v Walk.LowerDefault ===
+replaying Walk.LowerDefault
+status 0
+=== leanchecker -v Walk.Corners ===
+replaying Walk.Corners
+status 0
+=== leanchecker -v Walk.Edge ===
+replaying Walk.Edge
+status 0
+=== leanchecker -v Walk.PairEdge ===
+replaying Walk.PairEdge
+status 0
+=== leanchecker -v Walk.AngleEdge ===
+replaying Walk.AngleEdge
+status 0
+=== leanchecker -v Walk.LowEdge ===
+replaying Walk.LowEdge
+status 0
+=== leanchecker -v Walk.ShortGram ===
+replaying Walk.ShortGram
+status 0

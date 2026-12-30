@@ -1,0 +1,36 @@
+{
+  "metadata": {
+    "title": "Improved Bounds for Three-Dimensional Euclidean Steinitz Walks and the Exact Constant c(3) = 3/2",
+    "upload_type": "publication",
+    "publication_type": "preprint",
+    "publication_date": "2026-12-30",
+    "description": "We prove a uniform displaced-endpoint bound for three-dimensional Euclidean Steinitz walks: for every q in [19/40, 1] and endpoints A, B in R^3 with |A|^2, |B|^2 <= q, every finite list of unit-ball vectors summing to B - A admits a permutation from A whose squared peak is at most q + 5/4 (uniformly sharp at every fixed q). Consequently sqrt(6)/2 <= S(3) <= sqrt(69/40) < 1.314 < 7/3 (strictly improving the upper bound on S(3)) and c(3) = 3/2 exactly (settling the prescribed-endpoint problem in dimension 3). We also prove S(3)^2 <= 3/2 for all zero-sum lists of at most 7 steps and exhibit a length-8 obstruction to shortest central splits, supported by 48 stock Lean v4.37.1 declarations across 7 module-mode files.",
+    "creators": [
+      {
+        "name": "Russell, Alexander J. D.",
+        "orcid": "0009-0005-1759-4460"
+      }
+    ],
+    "access_right": "open",
+    "license": "cc-by-4.0",
+    "version": "1.0.0",
+    "language": "eng",
+    "keywords": [
+      "Steinitz constant",
+      "Euclidean norm",
+      "vector rearrangement",
+      "prescribed endpoints",
+      "convex polytope",
+      "Lean 4"
+    ],
+    "notes": "Dual license: CC-BY-4.0 for the manuscript and explanatory text; MIT for original verification code and companion data.",
+    "related_identifiers": [
+      {
+        "identifier": "https://github.com/AlexxRussell/steinitz-euclidean-walk/releases/tag/v1.0.0",
+        "relation": "isSupplementedBy",
+        "resource_type": "software",
+        "scheme": "url"
+      }
+    ]
+  }
+}

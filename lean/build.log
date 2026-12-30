@@ -1,0 +1,10 @@
+Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+[flags] -t0 -j2 -DwarningAsError=true
+[compile] Walk.LowerDefault
+[compile] Walk.Corners
+[compile] Walk.Edge
+[compile] Walk.PairEdge
+[compile] Walk.AngleEdge
+[compile] Walk.LowEdge
+[compile] Walk.ShortGram
+[audit] Audit.lean

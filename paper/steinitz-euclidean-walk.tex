@@ -1,0 +1,218 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[a4paper,left=26mm,right=26mm,top=28mm,bottom=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,microtype,xcolor}
+\definecolor{ink}{HTML}{173858}
+\definecolor{sea}{HTML}{086562}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,
+  pdftitle={Improved Bounds for Three-Dimensional Euclidean Steinitz Walks and Exact Prescribed-Endpoint Constant},
+  pdfauthor={Alexander J. D. Russell},
+  pdfsubject={Euclidean Steinitz constant S(3) <= sqrt(69/40), exact c(3) = 3/2, and length <= 7 bound 3/2},
+  pdfkeywords={Steinitz constant, Euclidean walk, vector rearrangement, prescribed endpoints, Gram matrix, Lean 4}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\title[Three-Dimensional Euclidean Steinitz Walks]{Improved Bounds for Three-Dimensional Euclidean Steinitz Walks and the Exact Constant $c(3) = 3/2$}
+\author[Alexander J. D. Russell]{Alexander J. D. Russell}
+\thanks{ORCID \href{https://orcid.org/0009-0005-1759-4460}{0009-0005-1759-4460}}
+\date{30 December 2026}
+\subjclass[2020]{52A40; 40A05, 52C45, 05D99}
+\keywords{Steinitz constant, Euclidean norm, vector rearrangement, prescribed endpoints, convex polytope, Lean 4}
+
+\begin{document}
+
+\begin{abstract}
+For any finite indexed family of vectors of Euclidean norm at most $1$ in $\mathbb{R}^n$ summing to zero, let $S(n)$ denote the least upper bound on the minimum peak norm achievable over all permutations of the partial sums. Let $c(n)$ denote the analogous constant when two distinct labels are prescribed in advance as the first and last steps. In dimension $3$, classical bounds give $\sqrt{6}/2 \le S(3) \le 7/3$ and $3/2 \le c(3) \le \sqrt{5 + 2\sqrt{3}}$. Here we prove a uniform displaced-endpoint theorem: for every $q \in [19/40, 1]$ and any $A, B \in \mathbb{R}^3$ with $|A|^2, |B|^2 \le q$, every finite list of unit-ball vectors summing to $B - A$ admits a permutation from $A$ whose squared peak (including $A$ and $B$) is at most $q + 5/4$. This bound is uniformly sharp at every fixed $q$. As immediate corollaries we obtain
+\[
+  \frac{\sqrt{6}}{2} \le S(3) \le \sqrt{\frac{69}{40}} < 1.314 < \frac{7}{3}, \qquad c(3) = \frac{3}{2},
+\]
+strictly improving the upper bound on $S(3)$ and settling the exact prescribed-endpoint constant $c(3) = 3/2$. We also prove the upper bound $S(3)^2 \le 3/2$ for all zero-sum lists of at most $7$ steps (via tight fixed-size rounding at squared norm $4/3$ and a positive-definite projected Gram matrix) and exhibit a length-$8$ obstruction to shortest central splits. The sharp value $S(3) = \sqrt{6}/2$ for unrestricted length and the general-dimension conjecture $S(n) = \sqrt{n+3}/2$ remain open.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+In his 1913 memoir on conditionally convergent series of vectors, Ernst Steinitz~\cite{Steinitz1913} proved that any finite family of vectors in $\mathbb{R}^n$ of Euclidean norm at most $1$ summing to $0$ can be ordered so that all partial sums have norm at most $2n$. Bergstr\"om~\cite{Bergstrom1931a,Bergstrom1931b} simplified the proof and studied planar polygons; Damsteeg and Halperin~\cite{DamsteegHalperin1950} established the lower bounds $S(n) \ge \sqrt{n+3}/2$ and $c(n) \ge \sqrt{n+6}/2$ for all $n \ge 2$ (where $c(n)$ fixes the first and last steps in advance); Behrend~\cite{Behrend1954} proved $c(3) \le \sqrt{5 + 2\sqrt{3}} \approx 2.909$ and noted that exact values of $c(n)$ were unknown for all $n \ge 3$; Grinberg and Sevast'yanov~\cite{GrinbergSevastyanov1980} established the general-norm bound $S(n) \le n$; and Banaszczyk~\cite{Banaszczyk1990} confirmed the exact planar constant $S(2) = \sqrt{5}/2$ (with $c(2) = \sqrt{2}$). In dimension $3$, the recorded bounds were $\sqrt{6}/2 \le S(3) \le 7/3$ and $3/2 \le c(3) \le \sqrt{5 + 2\sqrt{3}}$.
+
+Call a \emph{list} a finite indexed family of vectors in $\mathbb{R}^n$ of Euclidean norm at most $1$, allowing repeated values and zero steps; each occurrence carries a distinct label. A permutation defines a walk starting at $A$ by successive addition, and its \emph{peak} is the maximum norm of any visited position (including the initial point $A$ and final point $B$). For zero-sum lists starting at $0$, $S(n)$ is the supremum of minimum peaks over all finite lists, and $c(n)$ is the supremum over lists with at least two labels and two prescribed distinct first and last labels.
+
+\begin{theorem}[Uniform Spatial Endpoint Bound]\label{thm:main}
+Set $q_0 = 19/40 = 0.475$. For every $q \in [q_0, 1]$ and any endpoints $A, B \in \mathbb{R}^3$ satisfying $|A|^2, |B|^2 \le q$, every finite list in $\mathbb{R}^3$ of unit-ball vectors summing to $B - A$ admits a permutation from $A$ whose squared peak is at most $q + 5/4$. For each fixed $q \in [q_0, 1]$, this bound is sharp uniformly over all such endpoints and lists.
+\end{theorem}
+
+\begin{corollary}[Bounds on $S(3)$ and Exact Value of $c(3)$]\label{cor:s3c3}
+\begin{equation}\label{eq:s3c3}
+  \frac{\sqrt{6}}{2} \le S(3) \le \sqrt{\frac{69}{40}} < 1.314 < \frac{7}{3},
+  \qquad c(3) = \frac{3}{2}.
+\end{equation}
+Moreover, $S(n) \ge \sqrt{n+3}/2$ for every integer $n \ge 1$, with equality for $n = 1, 2$.
+\end{corollary}
+
+\begin{theorem}[Fixed-Size Rounding and Short Walks]\label{thm:short}
+For any zero-sum list of $m$ unit-ball vectors in $\mathbb{R}^3$ and any integer $0 \le j \le m$, some subset of cardinality $j$ has sum of squared norm at most $4/3$ (sharp for a regular tetrahedron). Every zero-sum list of length $m \le 7$ admits a permutation with squared peak at most $3/2$.
+\end{theorem}
+
+\begin{remark}[Open Questions]\label{rem:open}
+Theorem~\ref{thm:main} and Corollary~\ref{cor:s3c3} leave open whether $S(3) = \sqrt{6}/2$ for unrestricted length (still leaving a squared gap of $9/40$ between $3/2$ and $69/40$), whether $S(n) = \sqrt{n+3}/2$ for all $n \ge 3$, and the exact values of $c(n)$ for $n \ge 4$. At length $m = 8$, an explicit zero-sum list shows that every shortest central $4$-set split can fail to admit a good triple on one side, so extending Theorem~\ref{thm:short} requires moving beyond shortest splits.
+\end{remark}
+
+\section{Planar Orders, Junctions, and Spatial Setup}\label{sec:planar}
+
+Write $|\cdot|$ for the Euclidean norm and $W$ for the matrix whose columns are the step vectors. A walk is \emph{safe} for a given squared budget if every visited position (including both endpoints) stays within that budget. Three elementary principles govern all arguments:
+\begin{enumerate}
+  \item \emph{Averaging:} For a list of length $m > 0$ from $a$ to $T$, expanding squares yields
+  \[
+    \frac{1}{m}\sum_{i=1}^m |a + w_i|^2 \le 1 + \Bigl(1 - \frac{1}{m}\Bigr)|a|^2 + \frac{|T|^2}{m} - \frac{|T - a|^2}{m}.
+  \]
+  \item \emph{Chord-ball bound:} If a segment of length at most $1$ meets a closed ball of radius $r$ about $0$ while both endpoints lie outside, both endpoints have squared norm at most $1 + r^2$ (via the interior perpendicular foot).
+  \item \emph{One-coordinate rule and basis reduction:} Any scalar list with steps in $[-1, 1]$ and endpoints in $[-1, 1]$ stays in $[-1, 1]$ by greedily choosing an opposing sign. In any box image $Z = a + W[0, 1]^m$, fractional columns may be reduced to linearly independent columns while preserving all $0$ and $1$ coordinates; if $0 \notin Z$, the nearest point $p$ with unit normal $n = p/|p|$ has all negative $n$-height steps equal to $1$, all positive steps equal to $0$, and all fractional steps in $n^\perp$.
+\end{enumerate}
+
+\begin{lemma}[Planar Orders and Junction Rule]\label{lem:planar}
+Fix $1/2 \le r \le 1$, call a point in $\mathbb{R}^2$ \emph{small} if its norm is at most $r$, and use squared budget $1 + r^2$. For any small start $a$ and any planar list ending at $T$, the following four properties hold simultaneously by induction on list length:
+\begin{enumerate}
+  \item[\textup{(1)}] \emph{Disk:} If $T$ is small, it can be reached safely.
+  \item[\textup{(2)}] \emph{Omission:} If $u, v$ are independent steps and $T = su + tv$ with $s, t \in [0, 1]$, one of $u, v$ can be omitted and the remaining list ordered safely whenever $\max(s, t) \ge 1/2$ or ($s + t \ge 1/2$ and $u \cdot v \ge 1/2 - s - t$).
+  \item[\textup{(3)}] \emph{Parallelogram:} Any safe $T = su + tv$ ($s, t \in [0, 1]$, possibly dependent) can be reached safely.
+  \item[\textup{(4)}] \emph{Segment:} Any safe $T$ with an incident segment $[T - u, T]$ meeting the small disk can be reached safely.
+\end{enumerate}
+Consequently, for any ordinary list from a small start to $Y = -xu - yv$ with two independent optional steps $u, v$ and means $x, y \in [0, 1]$ whose four corners miss the half-unit disk, at least one singleton ($u$ or $v$) works in each direction and complementary choices match from opposite ends (even with different parameters $r$). If instead the parallelogram meets the half-unit disk, some corner is reachable jointly.
+\end{lemma}
+
+The induction splits at small proper subsets when possible, uses the horizontal one-coordinate rule when steps lie in a half-plane or $0 \notin Z$, and otherwise locates a maximizer of a linear functional orthogonal to a strictly positive kernel vector $d$ with $Wd = 0$, leaving exactly two independent fractional columns and invoking shorter Segment or Omission calls from both ends.
+
+\subsection{Spatial Reduction, Short Lists, and Zero-Section Geometry}
+Fix $q \in [q_0, 1]$ and put $M = q + 5/4$ (with $M_0 = q_0 + 5/4 = 69/40 = 1.725$). We prove Theorem~\ref{thm:main} by induction on $m$. Any nonempty proper subset ending at squared norm at most $q$ splits the walk into two shorter instances, so we may assume
+\begin{equation}\label{eq:nosmall}
+  |A + W \mathbf{1}_I|^2 > q \qquad (\varnothing \ne I \subsetneq \{1, \dots, m\}).
+\end{equation}
+For $m \le 3$, averaging and reversal suffice (even allowing $|B|^2 \le q + 1/4$ without~\eqref{eq:nosmall}: at $m = 3$, two conflicting labels $v, w$ satisfy $A \cdot z > 1/8$ and $-B \cdot z > 0$, forcing $|A - B + v + w|^2 > 1$). For $m = 4$, setting $N = (A+B)/2$, $D_0 = (A-B)/2$, and $x = w_1 + w_2 + D_0$, $y = w_1 + w_3 + D_0$, $z = w_1 + w_4 + D_0$ yields $d^2 + |x|^2 + |y|^2 + |z|^2 \le 4$ and forces all three chosen signed points $N + u$ ($N \cdot u \le 0$) to fail; the resulting Gram matrix $U = [x\ y\ z]$ obeys $|Uc|^2 > |c|^2/4$, yielding $\sum(N \cdot u)^2 > |N|^2/4 > 1/24$, contradicting $\sum|N \cdot u| < 1/8$.
+
+For $m \ge 5$, shrinking the instance slightly toward $1$ and translating $A, B$ jointly by an arbitrarily small vector avoids the finitely many proper affine subspaces $-\sum_{i \in I} w_i - \operatorname{span}\{w_j : j \in J\}$ ($I \cap J = \varnothing$, $|J| \le 2$) while preserving~\eqref{eq:nosmall}. Passing to a constant-permutation subsequence recovers the closed bound. Thus every point of $F = \{t \in [0, 1]^m : A + Wt = 0\}$ has at least three fractional coordinates.
+
+For any unit height direction $n$ (writing primes for orthogonal projection to $n^\perp$ and subscripts for $n$-height), a planar order from $C \in \{A, B\}$ at radius $r_C = \max(1/2, |C'|)$ lifts safely whenever height stays in $[-|C_n|, |C_n|]$, since $1 + r_C^2 + C_n^2 \le M$. This immediately settles $0 \notin Z$ via the nearest point $p$ and Lemma~\ref{lem:planar}.
+
+When $F \ne \varnothing$, every vertex of $F$ has exactly three independent fractional columns, every edge of any face fixing some coordinates at $\{0, 1\}$ has exactly four free coordinates in its interior and hits a unique new bound at its opposite endpoint (where the three surviving columns remain independent by the three-fraction reduction), and every nonempty face has a connected vertex-edge graph on which any improvable linear objective admits a strictly improving edge. Call a vertex \emph{mixed} if it has both a $0$ and a $1$. If no vertex is mixed, connectedness and reversal yield a face with no $1$'s, yielding a unit normal $n$ with all step heights nonnegative and $(A + B)_n > 0$; projecting a single vertex's three fractional columns onto $n^\perp$ closes the walk safely.
+
+\section{Corner Bounds, Edge Insertion, and Walk Assembly}\label{sec:core}
+
+Fix the exact rational parameters
+\[
+  q_0 = 0.475, \quad M_0 = 1.725, \quad l = 0.409, \quad \theta = 0.591, \quad
+  D = 2\theta - 1 = 0.182, \quad K = 0.155.
+\]
+Call a fractional label \emph{eligible} if its coefficient is at least $\theta$. At a mixed vertex, all eight roundings of the three fractional coordinates have squared norm exceeding $q$ by~\eqref{eq:nosmall}. After complementing bits and negating columns to write an unsafe corner ($|P|^2 > M$) as $P = a_1 u_1 + a_2 u_2 + a_3 u_3$ with errors $a_i$, rounding two bits against the fixed first bit gives $q_0 < a_1^2 + 4/13$, forcing $a_1 > l$ (since $l^2 + 4/13 < q_0$). Hence every corner taking an eligible label is safe.
+
+Moreover, expanding the weighted identity
+\[
+  t|P|^2 + (1 + c - a - f)|P - w|^2 + a|P - w - u|^2 + f|P - w - v|^2 = t|w|^2 + a|u|^2 + f|v|^2
+\]
+($t = 1 - c$) yields $a + f > 2q_0 + t/4$ whenever $a + f \le 1 + c$. If all three errors at an unsafe corner are at most $\theta$, summing the three pair-deletion squares gives $L(0.208 - L) < 0.00474675$ for $L = \sum(\theta - a_i) < 0.173$, forcing $L < 0.027$. Consequently all three errors exceed $0.564$, every two sum above $1 + K$, every two signed columns satisfy $u_i \cdot u_j > 0.05$, and the unsafe corner is unique.
+
+\begin{lemma}[Pair Rule]\label{lem:pair}
+If fractional labels $u, v$ have coefficients $x, y < \theta$ with $x + y \ge 1 + K$ and $u \cdot v \ge 0.05$, then every corner taking either $u$ or $v$ is safe.
+\end{lemma}
+
+This is proved by ruling out both-bit roundings via $a + f > 2q_0 + t/4$ and ruling out single-bit roundings via two consecutive conditional-mean inequalities (yielding $t < 0.108$ and peak bound $< 0.475$).
+
+\subsection{Two-Endpoint Edge Insertion}
+Suppose an unmarked mixed source has all three fractions below $\theta$ and no pair satisfying Lemma~\ref{lem:pair}, and we move along an edge keeping all $1$'s fixed to a mixed destination with a single new $1$, say $d$, such that the naive advance $-P = -Q + d$ is unsafe. At the source, at most one singleton rounding is unsafe (otherwise the special case supplies a source pair). If no destination fraction is eligible, the destination is in the special case and two safe source singletons survive, followed safely by $d$ via Lemma~\ref{lem:pair}. If at least two destination labels are eligible, at least one inserts safely.
+
+In the sole remaining case of a single eligible label $w$, suppose both $P = C + cw$ and $R = Q - w$ fail (with $Q = F + (1 - \delta)e$, $e \in \{w, d\}$, and common fractions $u, v$ in $C = a_1 u + a_2 v$ and $F = f_1 u + f_2 v$). Putting $X = (u + v)/2$, $Y = (u - v)/2$, $x = |X|^2$, $y = |Y|^2$, and $H = (\delta C + cF)/(c + \delta)$:
+\begin{enumerate}
+  \item First $x > 0.518$ from $|H|^2 > M_0 - 1$, then $x > 0.525$ (forcing $u \cdot v = x - y > 0.05$) by bounding the opposite corners $P - w - u - v$ and $Q - u - v$ below $\sqrt{q_0}$ (via $a + L_0/2 < 0.093$ and $2l(0.725) + 0.093 < 0.689 < \sqrt{q_0}$).
+  \item If $a_1 + a_2 \ge 1 + K$, both $u$ and $v$ insert safely before $d$ by Lemma~\ref{lem:pair}. Otherwise $a_1 + a_2, f_1 + f_2 < 1 + K$, and with $b = 1.155$, $h = 0.027$, $k = 0.22$, $\xi = 1 - y$, and $t = 1 - \max(c, \delta) \in [0, l]$, the convex lower estimate gives $b^2 \xi > M_0 - 1 + t^2 + k(K - p) - 0.0015$.
+  \item Averaging the two opposite-face corners yields $0 < E(p, t)$, which increases in $t$ on $[0, l]$; the quartic $V(p) = (1 + p)E(p, l)$ is convex on $[0, K]$ with $V(0) < -0.001$ and $V(K) < -0.0015$, a contradiction.
+\end{enumerate}
+All core scalar inequalities of this edge exclusion (at $q = 19/40$, as well as the intermediate bounds at $q = 12/25$ and $q = 477/1000$) are verified in stock Lean~\texttt{v4.37.1} (\texttt{Walk.LowEdge}).
+
+\subsection{Prefix Construction and Termination}
+An asymmetric ordering lemma handles any list from $A$ to $T$ with $|A|^2 \le q$, $|T|^2 \le q + 1/4$, all steps having positive $e$-height, and $T_e < 0$ (projecting along the nearest point $p$ of $Z$ and completing the remaining tail with the one-coordinate rule). At a mixed minimum of the coefficient sum on a face fixing only zeros, either $k \ge 2$ ones (where a two-end segment variation yields $0.95 < s < 2.05$, bounds the free-bit rounding below $q + 1/4$, and applies the asymmetric lemma) or a single one $d$ (where a safe eligible or pair-rule first step precedes $d$).
+
+At a mixed vertex, rounding the three fractional coordinates independently yields mean squared norm $\sum x_i(1 - x_i)|u_i|^2 \le 3/4$, contradicting~\eqref{eq:nosmall} whenever $q \ge 3/4$. Thus the entire range $q \in [3/4, 1]$ (including the case $q = 1$ yielding $c(3) = 3/2$) and every instance with $F = \varnothing$ or without mixed vertices are already settled by Section~\ref{sec:planar}.
+
+Starting from a mixed-minimum prefix (when $q < 3/4$ and mixed vertices exist), we maintain a state with safe prefix(es): unmarked (just the $1$'s), single mark (one eligible label), or pair (two alternative prefixes using one label each from a pair meeting Lemma~\ref{lem:pair}). We freeze the $1$'s and greedily improve either the coordinate sum (unmarked), the mark coefficient (single mark), or the pair sum (pair). Arrivals at mixed vertices preserve the invariant (using the edge-insertion lemma when an unmarked advance fails); an exit to a zero-free vertex uses the single remaining zero directly or via reverse join; a marked maximum chooses a height direction making the two unmarked fractions horizontal and applies Lemma~\ref{lem:planar}'s junction rule. Every gain freezes a new label, and each fixed objective strictly rises along edges of a finite polytope graph, guaranteeing termination and proving Theorem~\ref{thm:main}.
+
+\begin{proof}[Proof of Corollary~\ref{cor:s3c3}]
+For any odd $k$ with $4k^2 > n - 1$, put $t = 1/(2k)$ and $a = \sqrt{1 - (n - 1)t^2}$, and take $k$ copies each of $(\pm a, -t, \dots, -t)$ plus one copy of each coordinate unit vector $e_2, \dots, e_n$. The steps have norm $1$ and sum to $0$; when the combined count of the first two types hits $k$, the first coordinate has magnitude at least $a$ by parity and every other coordinate has magnitude $1/2$, forcing squared peak at least $(n + 3)/4 - 1/(4k^2)$. Letting $k \to \infty$ gives $S(n) \ge \sqrt{n + 3}/2$ (and equality for $n = 1, 2$ by the one-coordinate rule and Planar Disk at $r = 1/2$).
+
+Placing $A = B$ at height $\sqrt{q}$ along the vertical axis with the planar family in the horizontal plane proves uniform sharpness of $q + 5/4$ for every $q \in [q_0, 1]$. Setting $q = 1$ with prescribed ends $e_3$ and $-e_3$ gives $c(3) \ge 3/2$; conversely, applying Theorem~\ref{thm:main} at $q = 1$ to the middle steps between any two prescribed labels $A$ and $-B$ yields $c(3)^2 \le 1 + 5/4 = 9/4$, hence $c(3) = 3/2$. Taking $A = B = 0$ and $q = q_0$ gives $S(3) \le \sqrt{69/40} < 1.314 < 7/3$.
+\end{proof}
+
+\section{Short Walks ($m \le 7$) and the Length-$8$ Obstruction}\label{sec:short}
+
+\begin{proof}[Proof of Theorem~\ref{thm:short}]
+For fixed-size rounding, preserve both the scalar sum $j$ and vector sum $0$ while moving fractional coefficients $t_i \in [0, 1]$ (initially $j/m$) along dependencies of $(1, w_i)$ until at most $4$ fractions remain with integral sum. Zero or one fraction is immediate (variance $\le 1$). For four fractions summing to $2$, write the six pair sums as $T \pm Z_r$ ($r = 1, 2, 3$), where $\sum |Z_r|^2 \le 4$ (so each $|Z_r| \le 2$), and nonopposite points lie at distance at most $2$. Writing the fractional sum minus $T$ as $P = \sum a_r U_r$ ($U_r = \pm Z_r$, $a_r \ge 0$, $\sum a_r \le 1$), assuming all six distances exceed $\sqrt{4/3}$ forces $\max a_r > 2/3$, contradicting distance at most $2(1 - \max a_r) < 2/3$.
+
+Any set of at most $3$ labels summing to square $\le 3/2$ orders within squared budget $3/2$ (picking a shortest pair at $m = 3$, since the three pair squares sum to at most $9/2$). For $m \le 6$, splitting via a $\lfloor m/2 \rfloor$-subset of square $\le 4/3$ finishes both halves.
+
+For $m = 7$, take a shortest triple sum $-T$ ($t = |T|^2 \le 4/3$) and write the remaining four steps as $w_j$ summing to $T$. If every triple of the four has square $> 3/2$, put $e_j = 1 - |w_j|^2 \ge 0$ and $f_j = |T - w_j|^2 - 3/2 > 0$, so $1 < t \le 4/3$. Defining $Z_r$ as above yields $|Z_r|^2 \ge 13t/12 - 1$, $\sum |Z_r|^2 \ge 6 - 9t/4$, $|T \cdot Z_r| \le (t - 1)/2$, and $|Z_b \cdot Z_c| \le 3(t - 1)/4$. Projecting the three $Z_r$ onto $T^\perp$ leaves diagonal entries at least $m = 13t/12 - 1 - (t - 1)/16$, one diagonal at least $47/48$, and off-diagonal magnitudes at most $d = 13(t - 1)/16$. Since $m - d - 2d^2/(47/48) \ge 5/1692 > 0$ on $[1, 4/3]$ (verified in \texttt{Walk.ShortGram}), the projected $3 \times 3$ Gram matrix is positive definite, contradicting that its vectors lie in a plane. Thus some triple of the four has square $\le 3/2$, completing the ordering.
+\end{proof}
+
+At $m = 8$, taking three copies each of $u = (0.9628, 0, 0.27)$ and $v = (-0.9628, 0, 0.27)$ together with $w_\pm = (0, \pm 0.5864, -0.81)$ yields shortest $4$-set square $729/625$, yet every triple from the six repeated vectors has square at least $4947137/3125000 > 3/2$. Exchanging one repeated vector for $w_+$ (or $w_-$) achieves peak squared norm $1588561/1250000 < 3/2$, which is exact because any ordering passing through a shortest $4$-set visits a triple of repeated vectors while every other $4$-set has square at least $1588561/1250000$.
+
+\section{Computational Verification and Formal Checks}\label{sec:verify}
+
+\begin{itemize}
+  \item \emph{Archived checksums and replays:} Both archived manifests verified ($8/8$ top-level results and $22/22$ final inputs). All $11$ Python verification programs matched their archived logs byte-for-byte under \texttt{python3 -B}, and all $11$ passed under \texttt{python3 -B -O} through an AST-enforcing runner rewriting every bare \texttt{assert} to an unconditional runtime check ($403$ enforced assertions across all scripts).
+  \item \emph{Formal verification scope:} Supporting stock Lean~\texttt{v4.37.1} (\texttt{module} mode, warnings as errors, replayed by \texttt{leanchecker -v} across all $7$ roots) certifies $48$ declarations across $7$ modules under \texttt{src/Walk/}: \texttt{LowerDefault} ($23$ declarations establishing $S(3) \ge \sqrt{6}/2$, $c(3) \ge 3/2$, parity crossing, and limits), \texttt{Corners} ($4$), \texttt{Edge} ($4$), \texttt{PairEdge} ($4$), \texttt{AngleEdge} ($3$), \texttt{LowEdge} ($6$, covering the $q_0 = 19/40$ pair rule, quartic chord exclusion, exceptional-corner loss, and opposite-corner average), and \texttt{ShortGram} ($4$, covering the $m = 7$ projected Gram positive-definiteness bound). All axioms lie strictly within \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The geometric reductions, polytope edge-following assembly, and planar ordering lemmas of Sections~\ref{sec:planar}--\ref{sec:short} are established by the written proofs rather than inside Lean.
+\end{itemize}
+
+\section*{Acknowledgements and Use of Automated Tools}
+
+Automated reasoning tools and large language models were used to assist with proof search, computational verification, manuscript preparation, and formalization.
+All mathematical definitions, arguments, and statements remain the sole responsibility of the author.
+All supporting rational calculations were independently replayed under enforced runtime assertions, and the supporting Lean~4 theorems were checked by the unmodified stock Lean kernel and \texttt{leanchecker}.
+
+\begin{thebibliography}{9}
+
+\bibitem{Banaszczyk1990}
+W.~Banaszczyk,
+\emph{A note on the Steinitz constant of the Euclidean plane},
+C. R. Math. Rep. Acad. Sci. Canada \textbf{12} (1990), no.~4, 97--102.
+
+\bibitem{Behrend1954}
+F.~A. Behrend,
+\emph{The Steinitz--Gross theorem on sums of vectors},
+Canad. J. Math. \textbf{6} (1954), 108--124.
+
+\bibitem{Bergstrom1931a}
+V.~Bergstr\"om,
+\emph{Ein neuer Beweis eines Satzes von E. Steinitz},
+Abh. Math. Sem. Univ. Hamburg \textbf{8} (1931), 148--152.
+
+\bibitem{Bergstrom1931b}
+V.~Bergstr\"om,
+\emph{Zwei S\"atze \"uber ebene Vektorpolygone},
+Abh. Math. Sem. Univ. Hamburg \textbf{8} (1931), 206--214.
+
+\bibitem{DamsteegHalperin1950}
+I.~Damsteeg and I.~Halperin,
+\emph{The Steinitz--Gross theorem on sums of vectors},
+Trans. Roy. Soc. Canada, Sect. III (3) \textbf{44} (1950), 31--35.
+
+\bibitem{GrinbergSevastyanov1980}
+V.~S. Grinberg and S.~V. Sevast'yanov,
+\emph{Value of the Steinitz constant},
+Funct. Anal. Appl. \textbf{14} (1980), no.~2, 125--126.
+
+\bibitem{Steinitz1913}
+E.~Steinitz,
+\emph{Bedingt konvergente Reihen und konvexe Systeme},
+J. Reine Angew. Math. \textbf{143} (1913), 128--175.
+
+\end{thebibliography}
+
+\end{document}
